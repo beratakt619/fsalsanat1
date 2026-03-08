@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { API_BASE_URL } from "@/lib/api";
 import { Artwork } from "@shared/schema";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -45,9 +46,9 @@ const ArtworkCard = memo(({ artwork, onSelect, hasMessage }: { artwork: Artwork;
       </p>
     </CardContent>
     <CardFooter className="p-4 pt-2">
-      <Button 
+      <Button
         onClick={() => onSelect(artwork)}
-        className="w-full gradient-primary text-white font-bold rounded-lg transition-all transform hover:scale-105 shadow-lg" 
+        className="w-full gradient-primary text-white font-bold rounded-lg transition-all transform hover:scale-105 shadow-lg"
         data-testid={`button-view-${artwork.id}`}
       >
         {hasMessage ? "Devam Et" : "Mesaj Gönder"}
@@ -62,7 +63,7 @@ export default function Gallery() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
   const [buyMessage, setBuyMessage] = useState("");
-  
+
   const { data: artworks, isLoading } = useQuery<Artwork[]>({
     queryKey: ["/api/artworks"],
     staleTime: 15 * 60 * 1000, // 15 min
@@ -74,7 +75,7 @@ export default function Gallery() {
     queryKey: ["/api/my-orders"],
     queryFn: async () => {
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/my-orders", {
+      const res = await fetch(`${API_BASE_URL}/api/my-orders`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) return [];
@@ -105,7 +106,7 @@ export default function Gallery() {
       });
       setBuyMessage("");
       setSelectedArtwork(null);
-      
+
       // Update cache instantly with new order
       queryClient.setQueryData(["/api/my-orders"], (oldOrders: any[] = []) => [
         newOrder,
@@ -274,15 +275,15 @@ export default function Gallery() {
                 <div className="shrink-0 border-t border-white/20 dark:border-white/10 p-6 bg-white/50 dark:bg-white/5">
                   {selectedArtwork && !hasMessageForArtwork(selectedArtwork.id) ? (
                     <div className="flex gap-3">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         className="flex-1 border-2"
                         onClick={() => setSelectedArtwork(null)}
                       >
                         Kapat
                       </Button>
                       {currentUser ? (
-                        <Button 
+                        <Button
                           onClick={() => buyMutation.mutate()}
                           disabled={!buyMessage.trim() || buyMutation.isPending}
                           className="flex-1 gradient-primary text-white font-bold"
@@ -298,8 +299,8 @@ export default function Gallery() {
                     </div>
                   ) : (
                     <div className="flex gap-3">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         className="flex-1 border-2"
                         onClick={() => setSelectedArtwork(null)}
                       >

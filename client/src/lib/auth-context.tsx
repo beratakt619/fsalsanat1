@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { User as FirebaseUser, onAuthStateChanged, signOut as firebaseSignOut } from "firebase/auth";
 import { auth } from "./firebase";
 import { User } from "@shared/schema";
+import { API_BASE_URL } from "./api";
 
 interface AuthContextType {
   currentUser: User | null;
@@ -20,7 +21,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchUserData = async (fbUser: FirebaseUser) => {
     try {
-      const response = await fetch("/api/auth/me", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
         headers: {
           Authorization: `Bearer ${await fbUser.getIdToken()}`,
         },

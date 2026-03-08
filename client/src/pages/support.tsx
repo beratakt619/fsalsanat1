@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { API_BASE_URL } from "@/lib/api";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { SupportTicket, InsertSupportTicket } from "@shared/schema";
@@ -33,11 +34,11 @@ export default function Support() {
       if (viewport) {
         // Try multiple methods to ensure scroll works
         viewport.scrollTop = viewport.scrollHeight;
-        
+
         // Use requestAnimationFrame to ensure DOM has updated
         requestAnimationFrame(() => {
           viewport.scrollTop = viewport.scrollHeight;
-          
+
           // Also try a second frame for extra safety
           requestAnimationFrame(() => {
             viewport.scrollTop = viewport.scrollHeight;
@@ -58,7 +59,7 @@ export default function Support() {
     queryKey: ["/api/support/tickets"],
     queryFn: async () => {
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/support/tickets", {
+      const res = await fetch(`${API_BASE_URL}/api/support/tickets`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`${res.status}`);
@@ -128,12 +129,12 @@ export default function Support() {
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTicket || !newMessage.trim()) return;
-    
+
     // Force scroll to bottom when message is sent
     requestAnimationFrame(() => {
       forceScrollToBottom();
     });
-    
+
     sendMessageMutation.mutate({
       ticketId: selectedTicket,
       message: newMessage,
@@ -256,9 +257,8 @@ export default function Support() {
                     <button
                       key={ticket.id}
                       onClick={() => setSelectedTicket(ticket.id)}
-                      className={`w-full p-4 rounded-lg text-left transition-all hover-elevate active-elevate-2 border border-transparent ${
-                        selectedTicket === ticket.id ? "gradient-primary text-white border-purple-400/50 shadow-lg" : "bg-white/40 dark:bg-white/5 border-purple-200/30 dark:border-purple-400/20 hover:border-cyan-400/50"
-                      }`}
+                      className={`w-full p-4 rounded-lg text-left transition-all hover-elevate active-elevate-2 border border-transparent ${selectedTicket === ticket.id ? "gradient-primary text-white border-purple-400/50 shadow-lg" : "bg-white/40 dark:bg-white/5 border-purple-200/30 dark:border-purple-400/20 hover:border-cyan-400/50"
+                        }`}
                       data-testid={`ticket-${ticket.id}`}
                     >
                       <div className="flex items-start justify-between gap-2 mb-1">
@@ -306,11 +306,10 @@ export default function Support() {
                         className={`flex ${msg.isAdmin ? "justify-end" : "justify-start"}`}
                       >
                         <div
-                          className={`max-w-[80%] rounded-lg p-3 ${
-                            msg.isAdmin
+                          className={`max-w-[80%] rounded-lg p-3 ${msg.isAdmin
                               ? "bg-primary text-primary-foreground"
                               : "bg-muted"
-                          }`}
+                            }`}
                         >
                           <div className="text-xs opacity-70 mb-1">{msg.senderEmail}</div>
                           <p className="text-sm whitespace-pre-wrap">{msg.message}</p>

@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { API_BASE_URL } from "@/lib/api";
 import { User, SupportTicket, UpdateUserRole, Order, Artwork } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -38,11 +39,11 @@ export default function AdminPanel() {
       if (viewport) {
         // Try multiple methods to ensure scroll works
         viewport.scrollTop = viewport.scrollHeight;
-        
+
         // Use requestAnimationFrame to ensure DOM has updated
         requestAnimationFrame(() => {
           viewport.scrollTop = viewport.scrollHeight;
-          
+
           // Also try a second frame for extra safety
           requestAnimationFrame(() => {
             viewport.scrollTop = viewport.scrollHeight;
@@ -58,11 +59,11 @@ export default function AdminPanel() {
       if (viewport) {
         // Try multiple methods to ensure scroll works
         viewport.scrollTop = viewport.scrollHeight;
-        
+
         // Use requestAnimationFrame to ensure DOM has updated
         requestAnimationFrame(() => {
           viewport.scrollTop = viewport.scrollHeight;
-          
+
           // Also try a second frame for extra safety
           requestAnimationFrame(() => {
             viewport.scrollTop = viewport.scrollHeight;
@@ -89,7 +90,7 @@ export default function AdminPanel() {
     queryKey: ["/api/admin/users"],
     queryFn: async () => {
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/admin/users", {
+      const res = await fetch(`${API_BASE_URL}/api/admin/users`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`${res.status}`);
@@ -102,7 +103,7 @@ export default function AdminPanel() {
     queryKey: ["/api/admin/support/tickets"],
     queryFn: async () => {
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/admin/support/tickets", {
+      const res = await fetch(`${API_BASE_URL}/api/admin/support/tickets`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`${res.status}`);
@@ -115,7 +116,7 @@ export default function AdminPanel() {
     queryKey: ["/api/admin/artworks"],
     queryFn: async () => {
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/admin/artworks", {
+      const res = await fetch(`${API_BASE_URL}/api/admin/artworks`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`${res.status}`);
@@ -128,7 +129,7 @@ export default function AdminPanel() {
     queryKey: ["/api/admin/orders"],
     queryFn: async () => {
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/admin/orders", {
+      const res = await fetch(`${API_BASE_URL}/api/admin/orders`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`${res.status}`);
@@ -191,7 +192,7 @@ export default function AdminPanel() {
       toast({ title: "Mesaj gönderildi ✓" });
       setOrderReplyMessage("");
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/admin/orders", {
+      const res = await fetch(`${API_BASE_URL}/api/admin/orders`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
@@ -477,8 +478,8 @@ export default function AdminPanel() {
                                   user.role === "admin"
                                     ? "destructive"
                                     : user.role === "artist"
-                                    ? "default"
-                                    : "secondary"
+                                      ? "default"
+                                      : "secondary"
                                 }
                               >
                                 {user.role === "admin" ? "Admin" : user.role === "artist" ? "Sanatçı" : "Kullanıcı"}
@@ -645,15 +646,15 @@ export default function AdminPanel() {
                                   ticket.status === "open"
                                     ? "default"
                                     : ticket.status === "replied"
-                                    ? "secondary"
-                                    : "outline"
+                                      ? "secondary"
+                                      : "outline"
                                 }
                               >
                                 {ticket.status === "open"
                                   ? "Açık"
                                   : ticket.status === "replied"
-                                  ? "Yanıtlandı"
-                                  : "Kapalı"}
+                                    ? "Yanıtlandı"
+                                    : "Kapalı"}
                               </Badge>
                             </div>
                             <p className="text-sm text-muted-foreground mb-2">{ticket.userEmail}</p>
@@ -790,12 +791,12 @@ export default function AdminPanel() {
                     {selectedOrder.messages?.map((msg) => {
                       const isAdminMessage = msg.isAdmin === true;
                       const isArtistMessage = msg.isArtist === true;
-                      
+
                       let senderLabel = "Alıcı";
                       let bgClass = "bg-gray-100 dark:bg-gray-800";
                       let alignment = "justify-start";
                       let textColor = "";
-                      
+
                       if (isAdminMessage) {
                         senderLabel = "Siz";
                         bgClass = "bg-blue-500/20 dark:bg-blue-900/20 border border-blue-400 dark:border-blue-600";
@@ -806,7 +807,7 @@ export default function AdminPanel() {
                         bgClass = "gradient-primary text-white";
                         alignment = "justify-end";
                       }
-                      
+
                       return (
                         <div key={msg.id} className={`flex mb-4 ${alignment}`}>
                           <div
@@ -894,11 +895,10 @@ export default function AdminPanel() {
                             className={`flex ${msg.isAdmin ? "justify-end" : "justify-start"} mb-4`}
                           >
                             <div
-                              className={`max-w-[80%] rounded-lg p-4 ${
-                                msg.isAdmin
+                              className={`max-w-[80%] rounded-lg p-4 ${msg.isAdmin
                                   ? "gradient-primary text-white"
                                   : "bg-gray-100 dark:bg-gray-800"
-                              }`}
+                                }`}
                             >
                               <div className={`text-xs mb-1 font-semibold ${msg.isAdmin ? "opacity-90" : "opacity-70"}`}>
                                 {msg.senderEmail}

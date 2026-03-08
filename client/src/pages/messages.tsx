@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { API_BASE_URL } from "@/lib/api";
 import { Order } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,11 +29,11 @@ export default function Messages() {
       if (viewport) {
         // Try multiple methods to ensure scroll works
         viewport.scrollTop = viewport.scrollHeight;
-        
+
         // Use requestAnimationFrame to ensure DOM has updated
         requestAnimationFrame(() => {
           viewport.scrollTop = viewport.scrollHeight;
-          
+
           // Also try a second frame for extra safety
           requestAnimationFrame(() => {
             viewport.scrollTop = viewport.scrollHeight;
@@ -53,7 +54,7 @@ export default function Messages() {
     queryKey: ["/api/my-orders"],
     queryFn: async () => {
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/my-orders", {
+      const res = await fetch(`${API_BASE_URL}/api/my-orders`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`${res.status}`);
@@ -95,7 +96,7 @@ export default function Messages() {
       toast({ title: "Mesaj gönderildi ✓" });
       // Hemen sunucudan yeni veri çek
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/my-orders", {
+      const res = await fetch(`${API_BASE_URL}/api/my-orders`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
@@ -200,11 +201,10 @@ export default function Messages() {
                       return (
                         <div key={msg.id} className={`flex mb-4 ${isUserMessage ? "justify-start" : "justify-end"}`}>
                           <div
-                            className={`max-w-[80%] rounded-lg p-4 ${
-                              isUserMessage
+                            className={`max-w-[80%] rounded-lg p-4 ${isUserMessage
                                 ? "bg-gray-100 dark:bg-gray-800"
                                 : "gradient-primary text-white"
-                            }`}
+                              }`}
                           >
                             <div className={`text-xs mb-1 font-semibold ${isUserMessage ? "opacity-70" : "opacity-90"}`}>
                               {isUserMessage ? "Siz" : "Sanatçı"}

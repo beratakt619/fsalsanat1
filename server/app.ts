@@ -6,6 +6,7 @@ import express, {
   Response,
   NextFunction,
 } from "express";
+import cors from "cors";
 
 import { registerRoutes } from "./routes";
 
@@ -21,6 +22,15 @@ export function log(message: string, source = "express") {
 }
 
 export const app = express();
+
+// CORS configuration for Netlify frontend
+const corsOrigin = process.env.CORS_ORIGIN || "*";
+app.use(cors({
+  origin: corsOrigin,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
 
 declare module 'http' {
   interface IncomingMessage {

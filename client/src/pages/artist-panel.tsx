@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { API_BASE_URL } from "@/lib/api";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Artwork, InsertArtwork, Order } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,11 +46,11 @@ export default function ArtistPanel() {
       if (viewport) {
         // Try multiple methods to ensure scroll works
         viewport.scrollTop = viewport.scrollHeight;
-        
+
         // Use requestAnimationFrame to ensure DOM has updated
         requestAnimationFrame(() => {
           viewport.scrollTop = viewport.scrollHeight;
-          
+
           // Also try a second frame for extra safety
           requestAnimationFrame(() => {
             viewport.scrollTop = viewport.scrollHeight;
@@ -70,7 +71,7 @@ export default function ArtistPanel() {
     queryKey: ["/api/artworks/my"],
     queryFn: async () => {
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/artworks/my", {
+      const res = await fetch(`${API_BASE_URL}/api/artworks/my`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`${res.status}`);
@@ -87,7 +88,7 @@ export default function ArtistPanel() {
     queryKey: ["/api/artist/orders"],
     queryFn: async () => {
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/artist/orders", {
+      const res = await fetch(`${API_BASE_URL}/api/artist/orders`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (!res.ok) throw new Error(`${res.status}`);
@@ -179,7 +180,7 @@ export default function ArtistPanel() {
       toast({ title: "Mesaj gönderildi ✓" });
       // Hemen sunucudan yeni veri çek
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      const res = await fetch("/api/artist/orders", {
+      const res = await fetch(`${API_BASE_URL}/api/artist/orders`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
@@ -280,8 +281,8 @@ export default function ArtistPanel() {
       const formData = new FormData();
       formData.append("file", imageFile);
       const token = firebaseUser ? await firebaseUser.getIdToken() : undefined;
-      
-      const uploadRes = await fetch("/api/artworks/upload", {
+
+      const uploadRes = await fetch(`${API_BASE_URL}/api/artworks/upload`, {
         method: "POST",
         body: formData,
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -380,8 +381,8 @@ export default function ArtistPanel() {
                   >
                     İptal
                   </Button>
-                  <Button 
-                    type="submit" 
+                  <Button
+                    type="submit"
                     disabled={saveShopierMutation.isPending}
                     onClick={() => saveShopierMutation.mutate()}
                   >
@@ -400,83 +401,83 @@ export default function ArtistPanel() {
               <DialogContent className="max-w-2xl glassmorphic bg-white/90 dark:bg-black/70 backdrop-blur-xl border border-white/30 dark:border-white/10 flex flex-col max-h-[90vh]">
                 <form onSubmit={handleAddArtwork} className="flex flex-col overflow-y-auto">
                   <DialogHeader className="bg-gradient-to-r from-purple-100/50 via-cyan-100/50 to-pink-100/50 dark:from-purple-900/30 dark:via-cyan-900/30 dark:to-pink-900/30 -m-6 mb-4 p-6 flex-shrink-0">
-                  <DialogTitle className="font-serif text-3xl gradient-text">Yeni Eser Ekle</DialogTitle>
-                  <DialogDescription>
-                    Eserinizin detaylarını girin ve galeride yayınlayın
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 py-6 px-6 overflow-y-auto flex-1">
-                  <div className="space-y-2">
-                    <Label htmlFor="title">Başlık *</Label>
-                    <Input
-                      id="title"
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      required
-                      data-testid="input-title"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="description">Açıklama *</Label>
-                    <Textarea
-                      id="description"
-                      rows={4}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      required
-                      data-testid="textarea-description"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+                    <DialogTitle className="font-serif text-3xl gradient-text">Yeni Eser Ekle</DialogTitle>
+                    <DialogDescription>
+                      Eserinizin detaylarını girin ve galeride yayınlayın
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-6 px-6 overflow-y-auto flex-1">
                     <div className="space-y-2">
-                      <Label htmlFor="price">Fiyat (₺) *</Label>
+                      <Label htmlFor="title">Başlık *</Label>
                       <Input
-                        id="price"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={price}
-                        onChange={(e) => setPrice(e.target.value)}
+                        id="title"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
                         required
-                        data-testid="input-price"
+                        data-testid="input-title"
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="shopierProductId">Shopier Ürün ID (Opsiyonel)</Label>
-                      <Input
-                        id="shopierProductId"
-                        value={shopierProductId}
-                        onChange={(e) => setShopierProductId(e.target.value)}
-                        placeholder="Shopier entegrasyonu için"
-                        data-testid="input-shopier-id"
+                      <Label htmlFor="description">Açıklama *</Label>
+                      <Textarea
+                        id="description"
+                        rows={4}
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        required
+                        data-testid="textarea-description"
                       />
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="imageFile">Görsel Dosyası *</Label>
-                    <Input
-                      id="imageFile"
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                      required
-                      data-testid="input-image-file"
-                      className="cursor-pointer"
-                    />
-                    <p className="text-xs text-muted-foreground">JPG, PNG veya GIF formatında. Mobil cihazlardan da yükleyebilirsiniz.</p>
-                  </div>
-                  {imagePreview && (
-                    <div className="space-y-2">
-                      <Label>Görsel Önizleme</Label>
-                      <div className="aspect-[4/3] rounded-lg overflow-hidden bg-muted">
-                        <img
-                          src={imagePreview}
-                          alt="Preview"
-                          className="w-full h-full object-cover"
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="price">Fiyat (₺) *</Label>
+                        <Input
+                          id="price"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={price}
+                          onChange={(e) => setPrice(e.target.value)}
+                          required
+                          data-testid="input-price"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="shopierProductId">Shopier Ürün ID (Opsiyonel)</Label>
+                        <Input
+                          id="shopierProductId"
+                          value={shopierProductId}
+                          onChange={(e) => setShopierProductId(e.target.value)}
+                          placeholder="Shopier entegrasyonu için"
+                          data-testid="input-shopier-id"
                         />
                       </div>
                     </div>
-                  )}
+                    <div className="space-y-2">
+                      <Label htmlFor="imageFile">Görsel Dosyası *</Label>
+                      <Input
+                        id="imageFile"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        required
+                        data-testid="input-image-file"
+                        className="cursor-pointer"
+                      />
+                      <p className="text-xs text-muted-foreground">JPG, PNG veya GIF formatında. Mobil cihazlardan da yükleyebilirsiniz.</p>
+                    </div>
+                    {imagePreview && (
+                      <div className="space-y-2">
+                        <Label>Görsel Önizleme</Label>
+                        <div className="aspect-[4/3] rounded-lg overflow-hidden bg-muted">
+                          <img
+                            src={imagePreview}
+                            alt="Preview"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                   <DialogFooter className="border-t mt-6 pt-4 px-6 pb-6 flex-shrink-0">
                     <Button
@@ -513,95 +514,95 @@ export default function ArtistPanel() {
           <TabsContent value="artworks" className="space-y-4">
             <h2 className="text-2xl font-serif font-semibold mb-6">Eserlerim</h2>
             {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {[...Array(4)].map((_, i) => (
-                <Card key={i} className="overflow-hidden">
-                  <Skeleton className="aspect-[4/3] w-full" />
-                  <CardContent className="p-4">
-                    <Skeleton className="h-6 w-3/4 mb-2" />
-                    <Skeleton className="h-4 w-1/2" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : artworks && artworks.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {artworks.map((artwork) => (
-                <Card
-                  key={artwork.id}
-                  className="group overflow-hidden"
-                  data-testid={`card-artwork-${artwork.id}`}
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    <img
-                      src={artwork.imageUrl}
-                      alt={artwork.title}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute top-2 right-2 bg-primary text-primary-foreground px-3 py-1 rounded-lg font-semibold shadow-lg">
-                      ₺{artwork.price.toLocaleString()}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {[...Array(4)].map((_, i) => (
+                  <Card key={i} className="overflow-hidden">
+                    <Skeleton className="aspect-[4/3] w-full" />
+                    <CardContent className="p-4">
+                      <Skeleton className="h-6 w-3/4 mb-2" />
+                      <Skeleton className="h-4 w-1/2" />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : artworks && artworks.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {artworks.map((artwork) => (
+                  <Card
+                    key={artwork.id}
+                    className="group overflow-hidden"
+                    data-testid={`card-artwork-${artwork.id}`}
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img
+                        src={artwork.imageUrl}
+                        alt={artwork.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute top-2 right-2 bg-primary text-primary-foreground px-3 py-1 rounded-lg font-semibold shadow-lg">
+                        ₺{artwork.price.toLocaleString()}
+                      </div>
                     </div>
-                  </div>
-                  <CardHeader className="p-4">
-                    <h3 className="font-serif text-xl font-semibold line-clamp-1">
-                      {artwork.title}
-                    </h3>
-                  </CardHeader>
-                  <CardContent className="px-4 pb-2">
-                    <p className="text-sm line-clamp-2 text-muted-foreground">
-                      {artwork.description}
-                    </p>
-                  </CardContent>
-                  <CardFooter className="p-4 pt-2">
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          className="w-full"
-                          data-testid={`button-delete-${artwork.id}`}
-                        >
-                          <Trash2 className="h-4 w-4 mr-2" />
-                          Sil
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Eseri Sil</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            Bu eseri silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel data-testid="button-cancel-delete">İptal</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => deleteArtworkMutation.mutate(artwork.id)}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                            data-testid="button-confirm-delete"
+                    <CardHeader className="p-4">
+                      <h3 className="font-serif text-xl font-semibold line-clamp-1">
+                        {artwork.title}
+                      </h3>
+                    </CardHeader>
+                    <CardContent className="px-4 pb-2">
+                      <p className="text-sm line-clamp-2 text-muted-foreground">
+                        {artwork.description}
+                      </p>
+                    </CardContent>
+                    <CardFooter className="p-4 pt-2">
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            className="w-full"
+                            data-testid={`button-delete-${artwork.id}`}
                           >
+                            <Trash2 className="h-4 w-4 mr-2" />
                             Sil
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <Card>
-              <CardContent className="p-12 text-center">
-                <Palette className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
-                <p className="text-lg text-muted-foreground mb-4">
-                  Henüz eser eklemediniz
-                </p>
-                <Button onClick={() => setIsAddingArtwork(true)} data-testid="button-add-first-artwork">
-                  <Plus className="mr-2 h-5 w-5" />
-                  İlk Eseri Ekle
-                </Button>
-              </CardContent>
-            </Card>
-          )}
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Eseri Sil</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Bu eseri silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel data-testid="button-cancel-delete">İptal</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => deleteArtworkMutation.mutate(artwork.id)}
+                              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              data-testid="button-confirm-delete"
+                            >
+                              Sil
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card>
+                <CardContent className="p-12 text-center">
+                  <Palette className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
+                  <p className="text-lg text-muted-foreground mb-4">
+                    Henüz eser eklemediniz
+                  </p>
+                  <Button onClick={() => setIsAddingArtwork(true)} data-testid="button-add-first-artwork">
+                    <Plus className="mr-2 h-5 w-5" />
+                    İlk Eseri Ekle
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
 
           {/* Orders Tab */}
@@ -698,11 +699,10 @@ export default function ArtistPanel() {
                       return (
                         <div key={msg.id} className={`flex mb-4 ${isArtistMessage ? "justify-end" : "justify-start"}`}>
                           <div
-                            className={`max-w-[80%] rounded-lg p-4 ${
-                              isArtistMessage
+                            className={`max-w-[80%] rounded-lg p-4 ${isArtistMessage
                                 ? "gradient-primary text-white"
                                 : "bg-gray-100 dark:bg-gray-800"
-                            }`}
+                              }`}
                           >
                             <div className={`text-xs mb-1 font-semibold ${isArtistMessage ? "opacity-90" : "opacity-70"}`}>
                               {isArtistMessage ? "Siz" : "Alıcı"}

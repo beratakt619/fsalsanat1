@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_BASE_URL } from "@/lib/api";
 import { useLocation } from "wouter";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -22,10 +23,10 @@ export default function Login() {
 
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      
+
       // Check if email is verified by calling the API
       const token = await userCredential.user.getIdToken();
-      const response = await fetch("/api/auth/me", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -34,9 +35,9 @@ export default function Login() {
       if (!response.ok) {
         // Sign out the user for any error
         await auth.signOut();
-        
+
         const errorData = await response.json().catch(() => ({}));
-        
+
         if (errorData.code === "EMAIL_NOT_VERIFIED") {
           toast({
             title: "E-posta doğrulanmamış",

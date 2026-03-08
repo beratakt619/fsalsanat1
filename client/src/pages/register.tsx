@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_BASE_URL } from "@/lib/api";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -58,7 +59,7 @@ export default function Register() {
         setStep("verify");
       } else {
         const error = await response.json();
-        
+
         // If email already exists but not verified, show verification step
         if (error.code === "EMAIL_ALREADY_VERIFIED") {
           toast({
@@ -107,7 +108,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/verify-email", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/verify-email`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code: verificationCode }),
